@@ -1,27 +1,31 @@
-// FilterBar — filter pills for issue feed
+// FilterBar — horizontal scrollable filter pills
 import React from "react";
-import { Flame, MapPin, AlertTriangle, FileText } from "lucide-react";
 
-const filters = [
-    { key: "all", label: "All", icon: Flame },
-    { key: "nearme", label: "Near Me", icon: MapPin },
-    { key: "critical", label: "Critical", icon: AlertTriangle },
-    { key: "myreports", label: "My Reports", icon: FileText },
+const FILTERS = [
+    { id: "all", label: "All", icon: null },
+    { id: "critical", label: "Critical", icon: "🔴" },
+    { id: "nearme", label: "Near Me", icon: "📍" },
+    { id: "trending", label: "Trending", icon: "🔥" },
 ];
 
 export default function FilterBar({ active, onChange }) {
     return (
-        <div className="flex gap-2 px-4 py-3 overflow-x-auto no-scrollbar">
-            {filters.map(({ key, label, icon: Icon }) => (
+        <div
+            className="no-scrollbar"
+            style={{
+                display: "flex",
+                gap: 8,
+                padding: "0 20px 14px",
+                overflowX: "auto",
+            }}
+        >
+            {FILTERS.map(({ id, label, icon }) => (
                 <button
-                    key={key}
-                    onClick={() => onChange(key)}
-                    className={`flex items-center gap-1.5 px-4 py-2 rounded-full text-sm font-semibold whitespace-nowrap transition-all duration-200 ${active === key
-                            ? "bg-primary text-white shadow-lg shadow-primary/25"
-                            : "bg-card text-muted border border-border hover:border-primary/30 hover:text-text"
-                        }`}
+                    key={id}
+                    onClick={() => onChange(id)}
+                    className={`filter-pill ${active === id ? "active" : "inactive"}`}
                 >
-                    <Icon size={14} />
+                    {icon && <span style={{ fontSize: 12 }}>{icon}</span>}
                     {label}
                 </button>
             ))}

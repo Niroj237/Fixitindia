@@ -10,7 +10,6 @@ import Stats from "./components/Stats/Stats";
 import Profile from "./components/Profile/Profile";
 import IssueDetail from "./components/Detail/IssueDetail";
 import BottomNav from "./components/shared/BottomNav";
-import FAB from "./components/shared/FAB";
 import { useAuth } from "./hooks/useAuth";
 import { useIssues } from "./hooks/useIssues";
 import { useLocation as useGeoLocation } from "./hooks/useLocation";
@@ -37,8 +36,8 @@ export default function App() {
     if (loading) {
         return (
             <div className="h-screen bg-bg flex flex-col items-center justify-center gap-4">
-                <div className="w-10 h-10 border-2 border-primary/30 border-t-primary rounded-full animate-spin-slow" />
-                <p className="text-muted text-sm">Loading FixIt India...</p>
+                <div className="w-8 h-8 border-2 border-primary/20 border-t-primary rounded-full animate-spin-slow" />
+                <p className="text-muted text-sm font-medium">Loading...</p>
             </div>
         );
     }
@@ -92,10 +91,7 @@ export default function App() {
             </div>
 
             {!hideNav && (
-                <>
-                    <FAB />
-                    <BottomNav />
-                </>
+                <BottomNav />
             )}
         </div>
     );

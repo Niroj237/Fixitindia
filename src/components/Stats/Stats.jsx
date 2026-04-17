@@ -1,5 +1,5 @@
-// Stats Dashboard — KPIs, leaderboard, authority table, category breakdown, SDG impact, weekly trend
-import React, { useMemo } from "react";
+// Stats Dashboard — Spotify Wrapped style with count-up numbers, sliding leaderboard
+import React, { useMemo, useState, useEffect, useRef } from "react";
 import {
     BarChart3,
     TrendingUp,
@@ -7,17 +7,61 @@ import {
     CheckCircle2,
     Building2,
     Target,
+    Award,
 } from "lucide-react";
 import { SDG_MAP } from "../../constants/sectors";
 
-function ProgressBar({ value, max, color = "bg-primary" }) {
+// Count-up animation hook
+function useCountUp(target, duration = 1500) {
+    const [count, setCount] = useState(0);
+    const startedRef = useRef(false);
+
+    useEffect(() => {
+        if (startedRef.current || target === 0) return;
+        startedRef.current = true;
+        const startTime = Date.now();
+        const animate = () => {
+            const elapsed = Date.now() - startTime;
+            const progress = Math.min(elapsed / duration, 1);
+            // Ease out cubic
+            const eased = 1 - Math.pow(1 - progress, 3);
+            setCount(Math.floor(eased * target));
+            if (progress < 1) requestAnimationFrame(animate);
+        };
+        requestAnimationFrame(animate);
+    }, [target, duration]);
+
+    return count;
+}
+
+function CountUpNumber({ value, suffix = "", style }) {
+    const animated = useCountUp(typeof value === "number" ? value : 0);
+    return <span style={style}>{animated}{suffix}</span>;
+}
+
+function ProgressBar({ value, max, color = "#FF4500" }) {
     const pct = max > 0 ? Math.round((value / max) * 100) : 0;
+    const [width, setWidth] = useState(0);
+
+    useEffect(() => {
+        setTimeout(() => setWidth(pct), 200);
+    }, [pct]);
+
     return (
-        <div className="w-full h-2 bg-surface rounded-full overflow-hidden">
-            <div
-                className={`h-full rounded-full transition-all duration-700 ${color}`}
-                style={{ width: `${pct}%` }}
-            />
+        <div style={{
+            width: "100%",
+            height: 6,
+            borderRadius: 3,
+            background: "rgba(255,255,255,0.04)",
+            overflow: "hidden",
+        }}>
+            <div style={{
+                height: "100%",
+                borderRadius: 3,
+                background: color,
+                width: `${width}%`,
+                transition: "width 1s cubic-bezier(0.16,1,0.3,1)",
+            }} />
         </div>
     );
 }
@@ -46,7 +90,7 @@ export default function Stats({ issues = [] }) {
             .sort((a, b) => b.count - a.count)
             .slice(0, 5);
 
-        // Authority breakdown
+        // Authority
         const authMap = {};
         issues.forEach((i) => {
             const body = i.authority?.body || "Unknown";
@@ -61,7 +105,7 @@ export default function Stats({ issues = [] }) {
             rate: data.assigned > 0 ? Math.round((data.resolved / data.assigned) * 100) : 0,
         }));
 
-        // Category breakdown
+        // Categories
         const catMap = {};
         issues.forEach((i) => {
             const type = i.type || "Other";
@@ -71,14 +115,14 @@ export default function Stats({ issues = [] }) {
             .map(([name, count]) => ({ name, count }))
             .sort((a, b) => b.count - a.count);
 
-        // SDG breakdown
+        // SDG
         const sdgMap = {};
         issues.forEach((i) => {
             const sdg = i.sdg || "11";
             sdgMap[sdg] = (sdgMap[sdg] || 0) + 1;
         });
 
-        // Weekly trend (last 7 days)
+        // Weekly
         const now = Date.now();
         const weeklyData = Array.from({ length: 7 }, (_, i) => {
             const dayStart = now - (6 - i) * 86400000;
@@ -101,85 +145,208 @@ export default function Stats({ issues = [] }) {
 
     const maxWeekly = Math.max(...stats.weeklyData.map((d) => d.count), 1);
 
+    const KPI_CARDS = [
+        { label: "Total Issues", value: stats.total, icon: Target, color: "#FF4500", gradient: "linear-gradient(135deg, rgba(255,69,0,0.12), rgba(255,140,0,0.06))" },
+        { label: "Fixed", value: stats.fixed, icon: CheckCircle2, color: "#00E096", gradient: "linear-gradient(135deg, rgba(0,224,150,0.12), rgba(0,201,219,0.06))" },
+        { label: "Critical", value: stats.critical, icon: AlertTriangle, color: "#EF4444", gradient: "linear-gradient(135deg, rgba(239,68,68,0.12), rgba(239,68,68,0.06))" },
+        { label: "Resolution", value: stats.resRate, suffix: "%", icon: TrendingUp, color: "#00D4FF", gradient: "linear-gradient(135deg, rgba(0,212,255,0.12), rgba(0,212,255,0.06))" },
+    ];
+
     return (
-        <div className="h-full overflow-y-auto pb-24">
+        <div className="h-full overflow-y-auto no-scrollbar" style={{ paddingBottom: 90 }}>
             {/* Header */}
-            <div className="sticky top-0 z-30 bg-bg/95 backdrop-blur-xl border-b border-border px-4 py-3">
-                <h1 className="text-2xl font-heading text-primary tracking-widest flex items-center gap-2">
-                    <BarChart3 size={22} />
-                    DASHBOARD
+            <div className="glass-strong" style={{
+                position: "sticky",
+                top: 0,
+                zIndex: 30,
+                padding: "16px 20px",
+            }}>
+                <h1 style={{
+                    fontFamily: "'Bebas Neue', sans-serif",
+                    fontSize: 22,
+                    letterSpacing: "0.06em",
+                    color: "#EEF0F8",
+                    display: "flex",
+                    alignItems: "center",
+                    gap: 10,
+                }}>
+                    <BarChart3 size={20} strokeWidth={1.5} />
+                    GURUGRAM PULSE
                 </h1>
             </div>
 
-            <div className="px-4 py-4 space-y-5">
-                {/* KPI Cards */}
-                <div className="grid grid-cols-2 gap-3">
-                    {[
-                        { label: "Total Issues", value: stats.total, icon: Target, color: "text-primary" },
-                        { label: "Fixed", value: stats.fixed, icon: CheckCircle2, color: "text-success" },
-                        { label: "Critical", value: stats.critical, icon: AlertTriangle, color: "text-critical" },
-                        { label: "Resolution", value: `${stats.resRate}%`, icon: TrendingUp, color: "text-accent" },
-                    ].map(({ label, value, icon: Icon, color }) => (
+            <div style={{ padding: "16px 16px" }} className="stagger-children">
+                {/* KPI Cards — Spotify Wrapped style */}
+                <div style={{
+                    display: "grid",
+                    gridTemplateColumns: "1fr 1fr",
+                    gap: 12,
+                    marginBottom: 16,
+                }}>
+                    {KPI_CARDS.map(({ label, value, suffix, icon: Icon, color, gradient }, i) => (
                         <div
                             key={label}
-                            className="bg-card border border-border rounded-2xl p-4 card-enter"
+                            className="card-enter"
+                            style={{
+                                animationDelay: `${i * 60}ms`,
+                                background: gradient,
+                                borderRadius: 20,
+                                padding: 20,
+                                position: "relative",
+                                overflow: "hidden",
+                            }}
                         >
-                            <Icon size={20} className={`${color} mb-2`} />
-                            <p className="text-2xl font-heading tracking-wide text-text">
-                                {value}
+                            {/* Background icon watermark */}
+                            <div style={{
+                                position: "absolute",
+                                top: -8,
+                                right: -8,
+                                opacity: 0.06,
+                            }}>
+                                <Icon size={80} strokeWidth={1} />
+                            </div>
+
+                            <Icon size={20} color={color} strokeWidth={1.5} style={{ marginBottom: 12 }} />
+                            <div style={{
+                                fontFamily: "'Bebas Neue', sans-serif",
+                                fontSize: 36,
+                                letterSpacing: "0.04em",
+                                color: "#EEF0F8",
+                                lineHeight: 1,
+                            }}>
+                                <CountUpNumber value={value} suffix={suffix || ""} />
+                            </div>
+                            <p style={{
+                                fontSize: 12,
+                                color: "#5A6178",
+                                fontWeight: 600,
+                                marginTop: 4,
+                            }}>
+                                {label}
                             </p>
-                            <p className="text-xs text-muted">{label}</p>
                         </div>
                     ))}
                 </div>
 
-                {/* Fix Rate Progress */}
-                <div className="bg-card border border-border rounded-2xl p-4">
-                    <div className="flex justify-between items-center mb-2">
-                        <span className="text-sm font-semibold text-text">
+                {/* City Fix Rate */}
+                <div className="card-enter" style={{
+                    animationDelay: "240ms",
+                    background: "#131720",
+                    borderRadius: 20,
+                    padding: 20,
+                    marginBottom: 16,
+                }}>
+                    <div style={{
+                        display: "flex",
+                        justifyContent: "space-between",
+                        alignItems: "center",
+                        marginBottom: 12,
+                    }}>
+                        <span style={{ fontSize: 14, fontWeight: 700, color: "#EEF0F8" }}>
                             City Fix Rate
                         </span>
-                        <span className="text-sm font-bold text-success">
-                            {stats.resRate}%
+                        <span style={{
+                            fontFamily: "'Bebas Neue', sans-serif",
+                            fontSize: 24,
+                            color: "#00E096",
+                        }}>
+                            <CountUpNumber value={stats.resRate} suffix="%" />
                         </span>
                     </div>
-                    <ProgressBar value={stats.fixed} max={stats.total} color="bg-success" />
+                    <ProgressBar value={stats.fixed} max={stats.total} color="#00E096" />
                 </div>
 
-                {/* Worst Areas Leaderboard */}
-                <div className="bg-card border border-border rounded-2xl p-4">
-                    <h3 className="text-sm font-heading tracking-wide text-primary mb-3">
-                        WORST AREAS
+                {/* Worst Areas — leaderboard rows slide in */}
+                <div className="card-enter" style={{
+                    animationDelay: "300ms",
+                    background: "#131720",
+                    borderRadius: 20,
+                    padding: 20,
+                    marginBottom: 16,
+                }}>
+                    <h3 style={{
+                        fontFamily: "'Bebas Neue', sans-serif",
+                        fontSize: 18,
+                        letterSpacing: "0.06em",
+                        color: "#EEF0F8",
+                        marginBottom: 16,
+                        display: "flex",
+                        alignItems: "center",
+                        gap: 8,
+                    }}>
+                        <Award size={16} color="#FF8C00" strokeWidth={2} />
+                        HOTSPOT LEADERBOARD
                     </h3>
-                    <div className="space-y-3">
+                    <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
                         {stats.worstAreas.length === 0 ? (
-                            <p className="text-xs text-muted">No data yet</p>
+                            <p style={{ fontSize: 13, color: "#5A6178" }}>No data yet</p>
                         ) : (
                             stats.worstAreas.map((area, i) => (
-                                <div key={area.name} className="flex items-center gap-3">
-                                    <span
-                                        className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold ${i === 0
-                                                ? "bg-critical/20 text-critical"
-                                                : i === 1
-                                                    ? "bg-high/20 text-high"
-                                                    : "bg-card text-muted border border-border"
-                                            }`}
-                                    >
+                                <div
+                                    key={area.name}
+                                    className="animate-slide-in-right"
+                                    style={{
+                                        animationDelay: `${(i + 5) * 80}ms`,
+                                        display: "flex",
+                                        alignItems: "center",
+                                        gap: 12,
+                                        padding: "12px 14px",
+                                        borderRadius: 14,
+                                        background: i === 0
+                                            ? "rgba(255,69,0,0.06)"
+                                            : "rgba(255,255,255,0.02)",
+                                    }}
+                                >
+                                    <span style={{
+                                        width: 30,
+                                        height: 30,
+                                        borderRadius: 10,
+                                        display: "flex",
+                                        alignItems: "center",
+                                        justifyContent: "center",
+                                        fontSize: 13,
+                                        fontWeight: 800,
+                                        color: i === 0 ? "#FF4500" : i === 1 ? "#FF8C00" : "#5A6178",
+                                        background: i === 0
+                                            ? "rgba(255,69,0,0.15)"
+                                            : i === 1
+                                                ? "rgba(255,140,0,0.1)"
+                                                : "rgba(255,255,255,0.04)",
+                                        flexShrink: 0,
+                                    }}>
                                         {i + 1}
                                     </span>
-                                    <div className="flex-1 min-w-0">
-                                        <div className="flex justify-between items-center mb-1">
-                                            <span className="text-sm font-semibold text-text truncate">
+                                    <div style={{ flex: 1, minWidth: 0 }}>
+                                        <div style={{
+                                            display: "flex",
+                                            justifyContent: "space-between",
+                                            alignItems: "center",
+                                            marginBottom: 6,
+                                        }}>
+                                            <span style={{
+                                                fontSize: 14,
+                                                fontWeight: 700,
+                                                color: "#EEF0F8",
+                                                overflow: "hidden",
+                                                textOverflow: "ellipsis",
+                                                whiteSpace: "nowrap",
+                                            }}>
                                                 {area.name}
                                             </span>
-                                            <span className="text-xs text-muted ml-2">
+                                            <span style={{
+                                                fontSize: 12,
+                                                fontWeight: 600,
+                                                color: "#5A6178",
+                                                flexShrink: 0,
+                                                marginLeft: 8,
+                                            }}>
                                                 {area.count} issues
                                             </span>
                                         </div>
                                         <ProgressBar
                                             value={area.fixRate}
                                             max={100}
-                                            color={area.fixRate > 50 ? "bg-success" : "bg-warning"}
+                                            color={area.fixRate > 50 ? "#00E096" : "#F59E0B"}
                                         />
                                     </div>
                                 </div>
@@ -188,32 +355,59 @@ export default function Stats({ issues = [] }) {
                     </div>
                 </div>
 
-                {/* Authority Accountability */}
-                <div className="bg-card border border-border rounded-2xl p-4">
-                    <h3 className="text-sm font-heading tracking-wide text-primary mb-3 flex items-center gap-2">
-                        <Building2 size={14} />
-                        AUTHORITY ACCOUNTABILITY
+                {/* Authority Scorecards */}
+                <div className="card-enter" style={{
+                    animationDelay: "360ms",
+                    background: "#131720",
+                    borderRadius: 20,
+                    padding: 20,
+                    marginBottom: 16,
+                }}>
+                    <h3 style={{
+                        fontFamily: "'Bebas Neue', sans-serif",
+                        fontSize: 18,
+                        letterSpacing: "0.06em",
+                        color: "#EEF0F8",
+                        marginBottom: 16,
+                        display: "flex",
+                        alignItems: "center",
+                        gap: 8,
+                    }}>
+                        <Building2 size={16} color="#00D4FF" strokeWidth={2} />
+                        AUTHORITY SCORECARDS
                     </h3>
-                    <div className="space-y-3">
+                    <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
                         {stats.authorities.length === 0 ? (
-                            <p className="text-xs text-muted">No data yet</p>
+                            <p style={{ fontSize: 13, color: "#5A6178" }}>No data yet</p>
                         ) : (
-                            stats.authorities.map((auth) => (
+                            stats.authorities.map((auth, i) => (
                                 <div
                                     key={auth.name}
-                                    className="bg-surface rounded-xl p-3 flex items-center justify-between"
+                                    className="animate-slide-in-right"
+                                    style={{
+                                        animationDelay: `${(i + 8) * 80}ms`,
+                                        padding: "14px 16px",
+                                        borderRadius: 14,
+                                        background: "rgba(255,255,255,0.02)",
+                                        display: "flex",
+                                        alignItems: "center",
+                                        justifyContent: "space-between",
+                                    }}
                                 >
                                     <div>
-                                        <p className="text-sm font-bold text-text">{auth.name}</p>
-                                        <p className="text-xs text-muted">
+                                        <p style={{ fontSize: 14, fontWeight: 700, color: "#EEF0F8" }}>
+                                            {auth.name}
+                                        </p>
+                                        <p style={{ fontSize: 12, color: "#5A6178", marginTop: 3 }}>
                                             {auth.assigned} assigned · {auth.resolved} resolved
                                         </p>
                                     </div>
-                                    <span
-                                        className={`text-lg font-heading ${auth.rate > 60 ? "text-success" : auth.rate > 30 ? "text-warning" : "text-critical"
-                                            }`}
-                                    >
-                                        {auth.rate}%
+                                    <span style={{
+                                        fontFamily: "'Bebas Neue', sans-serif",
+                                        fontSize: 28,
+                                        color: auth.rate > 60 ? "#00E096" : auth.rate > 30 ? "#F59E0B" : "#EF4444",
+                                    }}>
+                                        <CountUpNumber value={auth.rate} suffix="%" />
                                     </span>
                                 </div>
                             ))
@@ -221,72 +415,165 @@ export default function Stats({ issues = [] }) {
                     </div>
                 </div>
 
-                {/* Category Breakdown */}
-                <div className="bg-card border border-border rounded-2xl p-4">
-                    <h3 className="text-sm font-heading tracking-wide text-primary mb-3">
+                {/* Categories */}
+                <div className="card-enter" style={{
+                    animationDelay: "420ms",
+                    background: "#131720",
+                    borderRadius: 20,
+                    padding: 20,
+                    marginBottom: 16,
+                }}>
+                    <h3 style={{
+                        fontFamily: "'Bebas Neue', sans-serif",
+                        fontSize: 18,
+                        letterSpacing: "0.06em",
+                        color: "#EEF0F8",
+                        marginBottom: 16,
+                    }}>
                         ISSUE CATEGORIES
                     </h3>
-                    <div className="space-y-2">
+                    <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
                         {stats.categories.map((cat) => (
                             <div key={cat.name}>
-                                <div className="flex justify-between text-xs mb-1">
-                                    <span className="text-text font-semibold">{cat.name}</span>
-                                    <span className="text-muted">{cat.count}</span>
+                                <div style={{
+                                    display: "flex",
+                                    justifyContent: "space-between",
+                                    fontSize: 13,
+                                    marginBottom: 6,
+                                }}>
+                                    <span style={{ fontWeight: 700, color: "#EEF0F8" }}>{cat.name}</span>
+                                    <span style={{ color: "#5A6178", fontWeight: 600 }}>{cat.count}</span>
                                 </div>
-                                <ProgressBar value={cat.count} max={stats.total} color="bg-primary" />
-                            </div>
-                        ))}
-                    </div>
-                </div>
-
-                {/* SDG Impact */}
-                <div className="bg-card border border-border rounded-2xl p-4">
-                    <h3 className="text-sm font-heading tracking-wide text-primary mb-3">
-                        SDG IMPACT
-                    </h3>
-                    <div className="grid grid-cols-2 gap-2">
-                        {Object.entries(SDG_MAP).map(([num, info]) => (
-                            <div
-                                key={num}
-                                className="bg-surface rounded-xl p-3 flex items-center gap-2"
-                            >
-                                <span
-                                    className="w-8 h-8 rounded-lg flex items-center justify-center text-xs font-bold text-white"
-                                    style={{ backgroundColor: info.color }}
-                                >
-                                    {num}
-                                </span>
-                                <div>
-                                    <p className="text-xs font-semibold text-text truncate max-w-[100px]">
-                                        {info.title}
-                                    </p>
-                                    <p className="text-xs text-muted">
-                                        {stats.sdgMap[num] || 0} issues
-                                    </p>
-                                </div>
+                                <ProgressBar value={cat.count} max={stats.total} color="#FF4500" />
                             </div>
                         ))}
                     </div>
                 </div>
 
                 {/* Weekly Trend */}
-                <div className="bg-card border border-border rounded-2xl p-4">
-                    <h3 className="text-sm font-heading tracking-wide text-primary mb-3">
+                <div className="card-enter" style={{
+                    animationDelay: "480ms",
+                    background: "#131720",
+                    borderRadius: 20,
+                    padding: 20,
+                    marginBottom: 16,
+                }}>
+                    <h3 style={{
+                        fontFamily: "'Bebas Neue', sans-serif",
+                        fontSize: 18,
+                        letterSpacing: "0.06em",
+                        color: "#EEF0F8",
+                        marginBottom: 16,
+                    }}>
                         WEEKLY TREND
                     </h3>
-                    <div className="flex items-end justify-between gap-2 h-32">
+                    <div style={{
+                        display: "flex",
+                        alignItems: "flex-end",
+                        justifyContent: "space-between",
+                        gap: 8,
+                        height: 120,
+                    }}>
                         {stats.weeklyData.map((day, i) => (
-                            <div key={i} className="flex-1 flex flex-col items-center gap-1">
-                                <span className="text-[10px] text-muted font-semibold">
+                            <div key={i} style={{
+                                flex: 1,
+                                display: "flex",
+                                flexDirection: "column",
+                                alignItems: "center",
+                                gap: 4,
+                                height: "100%",
+                                justifyContent: "flex-end",
+                            }}>
+                                <span style={{
+                                    fontSize: 10,
+                                    fontWeight: 700,
+                                    color: "#5A6178",
+                                }}>
                                     {day.count}
                                 </span>
-                                <div
-                                    className="w-full bg-primary/80 rounded-t-lg transition-all duration-500"
-                                    style={{
-                                        height: `${Math.max((day.count / maxWeekly) * 100, 4)}%`,
-                                    }}
-                                />
-                                <span className="text-[10px] text-muted">{day.label}</span>
+                                <div style={{
+                                    width: "100%",
+                                    borderRadius: 6,
+                                    background: "linear-gradient(180deg, #FF4500, rgba(255,69,0,0.3))",
+                                    height: `${Math.max((day.count / maxWeekly) * 100, 8)}%`,
+                                    transition: "height 1s cubic-bezier(0.16,1,0.3,1)",
+                                    minHeight: 4,
+                                }} />
+                                <span style={{
+                                    fontSize: 10,
+                                    fontWeight: 600,
+                                    color: "#5A6178",
+                                }}>
+                                    {day.label}
+                                </span>
+                            </div>
+                        ))}
+                    </div>
+                </div>
+
+                {/* SDG Impact */}
+                <div className="card-enter" style={{
+                    animationDelay: "540ms",
+                    background: "#131720",
+                    borderRadius: 20,
+                    padding: 20,
+                }}>
+                    <h3 style={{
+                        fontFamily: "'Bebas Neue', sans-serif",
+                        fontSize: 18,
+                        letterSpacing: "0.06em",
+                        color: "#EEF0F8",
+                        marginBottom: 16,
+                    }}>
+                        SDG IMPACT
+                    </h3>
+                    <div style={{
+                        display: "grid",
+                        gridTemplateColumns: "1fr 1fr",
+                        gap: 10,
+                    }}>
+                        {Object.entries(SDG_MAP).map(([num, info]) => (
+                            <div
+                                key={num}
+                                style={{
+                                    display: "flex",
+                                    alignItems: "center",
+                                    gap: 10,
+                                    padding: "12px 14px",
+                                    borderRadius: 14,
+                                    background: "rgba(255,255,255,0.02)",
+                                }}
+                            >
+                                <span style={{
+                                    width: 32,
+                                    height: 32,
+                                    borderRadius: 8,
+                                    display: "flex",
+                                    alignItems: "center",
+                                    justifyContent: "center",
+                                    fontSize: 12,
+                                    fontWeight: 800,
+                                    color: "white",
+                                    background: info.color,
+                                    flexShrink: 0,
+                                }}>
+                                    {num}
+                                </span>
+                                <div style={{ minWidth: 0 }}>
+                                    <p style={{
+                                        fontSize: 12,
+                                        fontWeight: 700,
+                                        color: "#EEF0F8",
+                                        overflow: "hidden",
+                                        textOverflow: "ellipsis",
+                                        whiteSpace: "nowrap",
+                                    }}>
+                                        {info.title}
+                                    </p>
+                                    <p style={{ fontSize: 11, color: "#5A6178" }}>
+                                        {stats.sdgMap[num] || 0} issues
+                                    </p>
+                                </div>
                             </div>
                         ))}
                     </div>

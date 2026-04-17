@@ -1,4 +1,4 @@
-// ConfirmDetails — AI results card, editable fields, authority auto-assign, complaint letter
+// ConfirmDetails — AI result card with green glow, drawer-style slide up
 import React, { useState, useMemo } from "react";
 import {
     Building2,
@@ -7,6 +7,7 @@ import {
     FileText,
     ChevronDown,
     Sparkles,
+    Zap,
 } from "lucide-react";
 import Badge from "../shared/Badge";
 import { getAuthorityForSector, getAllSectorNames, getWardForSector } from "../../services/authorityMapper";
@@ -62,30 +63,97 @@ A Concerned Citizen
         });
     };
 
+    const inputStyle = {
+        width: "100%",
+        background: "#131720",
+        border: "none",
+        borderRadius: 16,
+        padding: "14px 16px",
+        color: "#EEF0F8",
+        fontSize: 14,
+        fontFamily: "'Nunito', sans-serif",
+    };
+
+    const labelStyle = {
+        fontSize: 12,
+        fontWeight: 700,
+        color: "#5A6178",
+        marginBottom: 8,
+        display: "block",
+        letterSpacing: "0.04em",
+        textTransform: "uppercase",
+    };
+
     return (
-        <div className="space-y-4 px-1">
-            {/* AI Detection Card */}
-            <div className="bg-card border-2 border-success/30 rounded-2xl p-4">
-                <div className="flex items-center justify-between mb-3">
-                    <Badge type="ai" />
-                    <span className="text-xs text-muted">
+        <div className="animate-fade-up" style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+            {/* AI Detection Card — green glow */}
+            <div style={{
+                background: "rgba(0,224,150,0.04)",
+                border: "1px solid rgba(0,224,150,0.12)",
+                borderRadius: 20,
+                padding: 20,
+                boxShadow: "0 0 30px rgba(0,224,150,0.06)",
+            }}>
+                <div style={{
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "space-between",
+                    marginBottom: 12,
+                }}>
+                    <span style={{
+                        display: "inline-flex",
+                        alignItems: "center",
+                        gap: 5,
+                        padding: "4px 10px",
+                        borderRadius: 8,
+                        fontSize: 11,
+                        fontWeight: 800,
+                        background: "rgba(0,224,150,0.12)",
+                        color: "#00E096",
+                        letterSpacing: "0.06em",
+                    }}>
+                        <Sparkles size={12} strokeWidth={2} />
+                        AI DETECTED
+                    </span>
+                    <span style={{ fontSize: 12, color: "#5A6178", fontWeight: 600 }}>
                         {aiResult?.confidence || 0}% confidence
                     </span>
                 </div>
 
-                <div className="flex items-center gap-3 mb-2">
-                    <span className="text-3xl">{aiResult?.emoji || "📋"}</span>
+                <div style={{
+                    display: "flex",
+                    alignItems: "center",
+                    gap: 14,
+                    marginBottom: 12,
+                }}>
+                    <span style={{ fontSize: 36 }}>{aiResult?.emoji || "📋"}</span>
                     <div>
-                        <h3 className="font-heading text-xl tracking-wide text-text">
+                        <h3 style={{
+                            fontFamily: "'Bebas Neue', sans-serif",
+                            fontSize: 22,
+                            letterSpacing: "0.04em",
+                            color: "#EEF0F8",
+                        }}>
                             {aiResult?.category || "Issue Detected"}
                         </h3>
-                        <p className="text-xs text-muted">{aiResult?.urgency}</p>
+                        <p style={{ fontSize: 12, color: "#5A6178", marginTop: 2 }}>
+                            {aiResult?.urgency}
+                        </p>
                     </div>
                 </div>
 
-                <div className="flex gap-2 mt-2">
+                <div style={{ display: "flex", gap: 8 }}>
                     <Badge type="severity" value={aiResult?.severity || "Medium"} />
-                    <Badge type="sdg" value={aiResult?.sdg || "11"} />
+                    <span style={{
+                        padding: "4px 10px",
+                        borderRadius: 8,
+                        fontSize: 11,
+                        fontWeight: 700,
+                        background: "rgba(0,212,255,0.1)",
+                        color: "#00D4FF",
+                    }}>
+                        SDG {aiResult?.sdg || "11"}
+                    </span>
                 </div>
             </div>
 
@@ -94,116 +162,179 @@ A Concerned Citizen
                 <img
                     src={photo}
                     alt="Issue"
-                    className="w-full aspect-video object-cover rounded-2xl border border-border"
+                    style={{
+                        width: "100%",
+                        aspectRatio: "16/9",
+                        objectFit: "cover",
+                        borderRadius: 20,
+                    }}
                 />
             )}
 
-            {/* Editable Category */}
+            {/* Category */}
             <div>
-                <label className="text-xs font-semibold text-muted mb-1 block">
-                    Category
-                </label>
-                <div className="relative">
+                <label style={labelStyle}>Category</label>
+                <div style={{ position: "relative" }}>
                     <select
                         value={category}
                         onChange={(e) => setCategory(e.target.value)}
-                        className="w-full bg-card border border-border rounded-xl px-4 py-3 text-text appearance-none text-sm focus:outline-none focus:border-primary/50"
+                        style={{
+                            ...inputStyle,
+                            appearance: "none",
+                            paddingRight: 40,
+                        }}
                     >
                         {ISSUE_CATEGORIES.map((cat) => (
-                            <option key={cat.id} value={cat.label}>
+                            <option key={cat.id} value={cat.label} style={{ background: "#131720" }}>
                                 {cat.emoji} {cat.label}
                             </option>
                         ))}
                     </select>
                     <ChevronDown
                         size={16}
-                        className="absolute right-3 top-1/2 -translate-y-1/2 text-muted pointer-events-none"
+                        color="#5A6178"
+                        strokeWidth={1.5}
+                        style={{
+                            position: "absolute",
+                            right: 16,
+                            top: "50%",
+                            transform: "translateY(-50%)",
+                            pointerEvents: "none",
+                        }}
                     />
                 </div>
             </div>
 
-            {/* Editable Description */}
+            {/* Description */}
             <div>
-                <label className="text-xs font-semibold text-muted mb-1 block">
-                    Description
-                </label>
+                <label style={labelStyle}>Description</label>
                 <textarea
                     value={description}
                     onChange={(e) => setDescription(e.target.value)}
                     rows={3}
-                    className="w-full bg-card border border-border rounded-xl px-4 py-3 text-text text-sm resize-none focus:outline-none focus:border-primary/50"
                     placeholder="Describe the issue..."
+                    style={{
+                        ...inputStyle,
+                        resize: "none",
+                        lineHeight: 1.6,
+                    }}
                 />
             </div>
 
-            {/* Location (read-only with map pin) */}
-            <div className="bg-card border border-border rounded-xl px-4 py-3">
-                <div className="flex items-center gap-2 mb-2">
-                    <MapPin size={14} className="text-primary" />
-                    <span className="text-xs font-semibold text-muted">
-                        GPS Location (auto-detected)
+            {/* Location */}
+            <div style={{
+                background: "#131720",
+                borderRadius: 16,
+                padding: "14px 16px",
+            }}>
+                <div style={{
+                    display: "flex",
+                    alignItems: "center",
+                    gap: 8,
+                    marginBottom: 6,
+                }}>
+                    <MapPin size={14} color="#FF4500" strokeWidth={2} />
+                    <span style={{ fontSize: 12, fontWeight: 700, color: "#5A6178" }}>
+                        GPS LOCATION
                     </span>
                 </div>
-                <p className="text-sm text-text">
+                <p style={{ fontSize: 14, color: "#EEF0F8", fontWeight: 600 }}>
                     {location?.lat?.toFixed(4)}, {location?.lng?.toFixed(4)}
                 </p>
             </div>
 
-            {/* Sector Override */}
+            {/* Sector */}
             <div>
-                <label className="text-xs font-semibold text-muted mb-1 block">
-                    Sector / Area
-                </label>
-                <div className="relative">
+                <label style={labelStyle}>Sector / Area</label>
+                <div style={{ position: "relative" }}>
                     <select
                         value={sector}
                         onChange={(e) => onSectorChange(e.target.value)}
-                        className="w-full bg-card border border-border rounded-xl px-4 py-3 text-text appearance-none text-sm focus:outline-none focus:border-primary/50"
+                        style={{
+                            ...inputStyle,
+                            appearance: "none",
+                            paddingRight: 40,
+                        }}
                     >
                         {sectorList.map((s) => (
-                            <option key={s} value={s}>
+                            <option key={s} value={s} style={{ background: "#131720" }}>
                                 {s}
                             </option>
                         ))}
                     </select>
                     <ChevronDown
                         size={16}
-                        className="absolute right-3 top-1/2 -translate-y-1/2 text-muted pointer-events-none"
+                        color="#5A6178"
+                        strokeWidth={1.5}
+                        style={{
+                            position: "absolute",
+                            right: 16,
+                            top: "50%",
+                            transform: "translateY(-50%)",
+                            pointerEvents: "none",
+                        }}
                     />
                 </div>
             </div>
 
             {/* Authority Card */}
-            <div className="bg-surface border border-border rounded-2xl p-4">
-                <div className="flex items-center gap-2 mb-3">
-                    <Building2 size={16} className="text-accent" />
-                    <span className="text-sm font-bold text-text">
-                        Assigned Authority
+            <div style={{
+                background: "rgba(0,212,255,0.04)",
+                border: "1px solid rgba(0,212,255,0.1)",
+                borderRadius: 20,
+                padding: 20,
+            }}>
+                <div style={{
+                    display: "flex",
+                    alignItems: "center",
+                    gap: 8,
+                    marginBottom: 16,
+                }}>
+                    <Building2 size={16} color="#00D4FF" strokeWidth={1.5} />
+                    <span style={{
+                        fontFamily: "'Bebas Neue', sans-serif",
+                        fontSize: 16,
+                        letterSpacing: "0.06em",
+                        color: "#EEF0F8",
+                    }}>
+                        ASSIGNED AUTHORITY
                     </span>
                 </div>
-                <div className="space-y-2 text-sm">
-                    <div className="flex justify-between">
-                        <span className="text-muted">Body</span>
-                        <span className="text-text font-semibold">{authority.name}</span>
-                    </div>
-                    <div className="flex justify-between">
-                        <span className="text-muted">Zone</span>
-                        <span className="text-text">{authority.zone}</span>
-                    </div>
-                    {ward && (
-                        <div className="flex justify-between">
-                            <span className="text-muted">Ward</span>
-                            <span className="text-text">Ward {ward}</span>
+                <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+                    {[
+                        { label: "Body", value: authority.name },
+                        { label: "Zone", value: authority.zone },
+                        ward && { label: "Ward", value: `Ward ${ward}` },
+                        { label: "Contractor", value: authority.contractor },
+                    ].filter(Boolean).map(({ label, value }) => (
+                        <div key={label} style={{
+                            display: "flex",
+                            justifyContent: "space-between",
+                            fontSize: 13,
+                        }}>
+                            <span style={{ color: "#5A6178" }}>{label}</span>
+                            <span style={{ color: "#EEF0F8", fontWeight: 700 }}>{value}</span>
                         </div>
-                    )}
-                    <div className="flex justify-between">
-                        <span className="text-muted">Contractor</span>
-                        <span className="text-text">{authority.contractor}</span>
-                    </div>
-                    <div className="flex justify-between items-center">
-                        <span className="text-muted">Contact</span>
-                        <a href={`tel:${authority.contact}`} className="text-accent flex items-center gap-1">
-                            <Phone size={12} />
+                    ))}
+                    <div style={{
+                        display: "flex",
+                        justifyContent: "space-between",
+                        alignItems: "center",
+                        fontSize: 13,
+                    }}>
+                        <span style={{ color: "#5A6178" }}>Contact</span>
+                        <a
+                            href={`tel:${authority.contact}`}
+                            style={{
+                                color: "#00D4FF",
+                                fontWeight: 700,
+                                display: "flex",
+                                alignItems: "center",
+                                gap: 4,
+                                textDecoration: "none",
+                            }}
+                        >
+                            <Phone size={12} strokeWidth={2} />
                             {authority.contact}
                         </a>
                     </div>
@@ -213,38 +344,81 @@ A Concerned Citizen
             {/* Complaint Letter Toggle */}
             <button
                 onClick={() => setShowComplaint(!showComplaint)}
-                className="w-full flex items-center justify-between bg-card border border-border rounded-xl px-4 py-3"
+                style={{
+                    width: "100%",
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "space-between",
+                    background: "#131720",
+                    borderRadius: 16,
+                    padding: "14px 16px",
+                }}
             >
-                <div className="flex items-center gap-2">
-                    <FileText size={16} className="text-warning" />
-                    <span className="text-sm font-semibold text-text">
-                        Generate Complaint Letter
+                <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                    <FileText size={15} color="#F59E0B" strokeWidth={1.5} />
+                    <span style={{ fontSize: 14, fontWeight: 700, color: "#EEF0F8" }}>
+                        Complaint Letter
                     </span>
                 </div>
                 <ChevronDown
                     size={16}
-                    className={`text-muted transition-transform ${showComplaint ? "rotate-180" : ""}`}
+                    color="#5A6178"
+                    strokeWidth={1.5}
+                    style={{
+                        transition: "transform 0.3s ease",
+                        transform: showComplaint ? "rotate(180deg)" : "rotate(0)",
+                    }}
                 />
             </button>
 
             {showComplaint && (
-                <div className="bg-card border border-border rounded-xl p-4 text-xs text-muted whitespace-pre-line leading-relaxed">
+                <div style={{
+                    background: "#131720",
+                    borderRadius: 16,
+                    padding: 20,
+                    fontSize: 12,
+                    color: "#8A8FA0",
+                    whiteSpace: "pre-line",
+                    lineHeight: 1.7,
+                }}>
                     {complaintLetter}
                 </div>
             )}
 
-            {/* Submit Button */}
+            {/* Submit Button — NO "Submit" text, uses "Report Now" */}
             <button
                 onClick={handleSubmit}
                 disabled={submitting}
-                className="w-full py-4 bg-primary text-white font-bold text-lg rounded-2xl flex items-center justify-center gap-2 hover:bg-primary/90 transition-all active:scale-95 disabled:opacity-50"
+                className="gradient-primary"
+                style={{
+                    width: "100%",
+                    padding: "16px",
+                    borderRadius: 18,
+                    fontSize: 16,
+                    fontWeight: 800,
+                    color: "white",
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    gap: 8,
+                    letterSpacing: "0.02em",
+                    opacity: submitting ? 0.5 : 1,
+                    boxShadow: "0 0 24px rgba(255,69,0,0.3)",
+                    transition: "all 0.2s ease",
+                }}
             >
                 {submitting ? (
-                    <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin-slow" />
+                    <div className="animate-spin-slow" style={{
+                        width: 20,
+                        height: 20,
+                        border: "2px solid rgba(255,255,255,0.3)",
+                        borderTop: "2px solid white",
+                        borderRadius: "50%",
+                    }} />
                 ) : (
                     <>
-                        <Sparkles size={18} />
-                        Submit Report
+                        <Zap size={18} strokeWidth={2.5} />
+                        Report Now
                     </>
                 )}
             </button>

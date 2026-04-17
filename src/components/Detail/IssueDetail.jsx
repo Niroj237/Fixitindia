@@ -1,4 +1,4 @@
-// IssueDetail — full issue view with resolution tracker, authority card, complaint letter
+// IssueDetail — premium full issue view
 import React, { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import {
@@ -65,7 +65,7 @@ export default function IssueDetail({ userId }) {
     if (loading) {
         return (
             <div className="h-full flex items-center justify-center">
-                <div className="w-8 h-8 border-2 border-primary/30 border-t-primary rounded-full animate-spin-slow" />
+                <div className="w-6 h-6 border-2 border-primary/20 border-t-primary rounded-full animate-spin-slow" />
             </div>
         );
     }
@@ -74,7 +74,7 @@ export default function IssueDetail({ userId }) {
         return (
             <div className="h-full flex flex-col items-center justify-center gap-4">
                 <p className="text-muted">Issue not found</p>
-                <button onClick={() => navigate(-1)} className="text-primary font-semibold">
+                <button onClick={() => navigate(-1)} className="text-primary font-medium text-sm">
                     Go Back
                 </button>
             </div>
@@ -96,7 +96,7 @@ export default function IssueDetail({ userId }) {
     };
 
     return (
-        <div className="h-full overflow-y-auto pb-24">
+        <div className="h-full overflow-y-auto pb-28">
             {/* Photo Header */}
             <div className="relative">
                 {issue.photoURL ? (
@@ -110,12 +110,12 @@ export default function IssueDetail({ userId }) {
                         <span className="text-6xl">{issue.emoji || "📋"}</span>
                     </div>
                 )}
-                <div className="absolute inset-0 bg-gradient-to-t from-bg via-bg/30 to-transparent" />
+                <div className="absolute inset-0 bg-gradient-to-t from-bg via-bg/20 to-transparent" />
                 <button
                     onClick={() => navigate(-1)}
-                    className="absolute top-4 left-4 w-10 h-10 bg-bg/60 backdrop-blur-sm rounded-full flex items-center justify-center text-text"
+                    className="absolute top-4 left-4 w-10 h-10 glass rounded-2xl flex items-center justify-center text-text"
                 >
-                    <ArrowLeft size={20} />
+                    <ArrowLeft size={18} strokeWidth={1.5} />
                 </button>
                 {isTrending && (
                     <div className="absolute top-4 right-4">
@@ -124,10 +124,10 @@ export default function IssueDetail({ userId }) {
                 )}
             </div>
 
-            <div className="px-4 -mt-8 relative z-10 space-y-4">
-                {/* Issue Title */}
+            <div className="px-5 -mt-8 relative z-10 space-y-4">
+                {/* Title */}
                 <div>
-                    <h1 className="text-3xl font-heading tracking-wider text-text flex items-center gap-2">
+                    <h1 className="text-2xl font-bold font-heading text-text flex items-center gap-2">
                         <span>{issue.emoji || "📋"}</span>
                         {issue.type}
                     </h1>
@@ -144,61 +144,61 @@ export default function IssueDetail({ userId }) {
                 </p>
 
                 {/* Reporter */}
-                <div className="flex items-center gap-3 bg-card border border-border rounded-2xl p-3">
+                <div className="flex items-center gap-3 glass-card rounded-[20px] p-4">
                     <img
-                        src={issue.reporter?.photoURL || "https://ui-avatars.com/api/?name=User&background=1C2030&color=EEF0F8"}
+                        src={issue.reporter?.photoURL || "https://ui-avatars.com/api/?name=User&background=2A2A2E&color=F0F0F2"}
                         alt={issue.reporter?.name}
                         className="w-10 h-10 rounded-xl object-cover border border-border"
                     />
                     <div>
                         <div className="flex items-center gap-1.5">
-                            <span className="text-sm font-semibold text-text">
+                            <span className="text-sm font-medium text-text">
                                 {issue.reporter?.name || "Anonymous"}
                             </span>
-                            {isVerified && <Shield size={12} className="text-accent" fill="currentColor" />}
+                            {isVerified && <Shield size={12} className="text-accent" strokeWidth={2} />}
                         </div>
                         <span className="text-xs text-muted flex items-center gap-1">
-                            <Clock size={10} />
+                            <Clock size={10} strokeWidth={1.5} />
                             {timeAgo(issue.createdAt)}
                         </span>
                     </div>
                 </div>
 
                 {/* Location */}
-                <div className="bg-card border border-border rounded-2xl p-4">
+                <div className="bg-card rounded-[20px] p-5 shadow-soft">
                     <div className="flex items-center gap-2 mb-2">
-                        <MapPin size={16} className="text-primary" />
-                        <span className="text-sm font-semibold text-text">Location</span>
+                        <MapPin size={15} className="text-primary" strokeWidth={1.5} />
+                        <span className="text-sm font-medium text-text">Location</span>
                     </div>
                     <p className="text-sm text-muted mb-2">
                         {issue.location?.sector}, Ward {issue.location?.ward || "N/A"}, Gurugram
                     </p>
-                    <p className="text-xs text-muted mb-3">
+                    <p className="text-xs text-muted/60 mb-3">
                         {issue.location?.lat?.toFixed(4)}, {issue.location?.lng?.toFixed(4)}
                     </p>
                     <a
                         href={`https://maps.google.com/?q=${issue.location?.lat},${issue.location?.lng}`}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 text-xs text-accent font-semibold"
+                        className="inline-flex items-center gap-1 text-xs text-accent font-medium"
                     >
-                        <ExternalLink size={12} />
+                        <ExternalLink size={12} strokeWidth={1.5} />
                         Open in Google Maps
                     </a>
                 </div>
 
-                {/* Authority Card */}
-                <div className="bg-surface border border-border rounded-2xl p-4">
-                    <div className="flex items-center gap-2 mb-3">
-                        <Building2 size={16} className="text-accent" />
-                        <span className="text-sm font-bold text-text">
+                {/* Authority */}
+                <div className="glass-card rounded-[20px] p-5">
+                    <div className="flex items-center gap-2 mb-4">
+                        <Building2 size={15} className="text-accent" strokeWidth={1.5} />
+                        <span className="text-sm font-semibold text-text">
                             Responsible Authority
                         </span>
                     </div>
-                    <div className="space-y-2 text-sm">
+                    <div className="space-y-2.5 text-sm">
                         <div className="flex justify-between">
                             <span className="text-muted">Body</span>
-                            <span className="text-text font-semibold">{issue.authority?.name}</span>
+                            <span className="text-text font-medium">{issue.authority?.name}</span>
                         </div>
                         <div className="flex justify-between">
                             <span className="text-muted">Zone</span>
@@ -212,22 +212,22 @@ export default function IssueDetail({ userId }) {
                             <span className="text-muted">Contact</span>
                             <a
                                 href={`tel:${issue.authority?.contact}`}
-                                className="text-accent flex items-center gap-1"
+                                className="text-accent flex items-center gap-1 font-medium"
                             >
-                                <Phone size={12} />
+                                <Phone size={12} strokeWidth={1.5} />
                                 {issue.authority?.contact}
                             </a>
                         </div>
                     </div>
                 </div>
 
-                {/* Resolution Progress Tracker */}
-                <div className="bg-card border border-border rounded-2xl p-4">
-                    <h3 className="text-sm font-heading tracking-wide text-primary mb-4">
-                        RESOLUTION PROGRESS
+                {/* Resolution Progress */}
+                <div className="bg-card rounded-[20px] p-5 shadow-soft">
+                    <h3 className="text-sm font-semibold text-text mb-5">
+                        Resolution Progress
                     </h3>
                     <div className="flex items-center justify-between relative">
-                        <div className="absolute top-3 left-6 right-6 h-0.5 bg-border" />
+                        <div className="absolute top-3 left-6 right-6 h-[2px] bg-subtle" />
                         {STATUS_STEPS.map((status, i) => {
                             const isComplete = i <= currentStepIndex;
                             const isCurrent = i === currentStepIndex;
@@ -235,23 +235,25 @@ export default function IssueDetail({ userId }) {
                             return (
                                 <div key={status} className="relative flex flex-col items-center z-10">
                                     <div
-                                        className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold transition-all ${isComplete
-                                            ? isCurrent
-                                                ? "bg-primary text-white ring-4 ring-primary/20"
-                                                : "bg-success text-white"
-                                            : "bg-surface border border-border text-muted"
-                                            }`}
+                                        className={`w-7 h-7 rounded-full flex items-center justify-center text-[11px] font-bold transition-all ${
+                                            isComplete
+                                                ? isCurrent
+                                                    ? "bg-primary text-white ring-4 ring-primary/15"
+                                                    : "bg-success text-white"
+                                                : "bg-surface border border-border text-muted"
+                                        }`}
                                     >
                                         {isComplete ? "✓" : i + 1}
                                     </div>
                                     <span
-                                        className={`text-[10px] mt-1 font-semibold text-center w-16 ${isComplete ? "text-text" : "text-muted"
-                                            }`}
+                                        className={`text-[10px] mt-1.5 font-medium text-center w-16 ${
+                                            isComplete ? "text-text" : "text-muted"
+                                        }`}
                                     >
                                         {status}
                                     </span>
                                     {historyEntry && (
-                                        <span className="text-[9px] text-muted mt-0.5">
+                                        <span className="text-[9px] text-muted/60 mt-0.5">
                                             {new Date(historyEntry.timestamp).toLocaleDateString("en-IN", {
                                                 day: "numeric",
                                                 month: "short",
@@ -264,54 +266,56 @@ export default function IssueDetail({ userId }) {
                     </div>
                 </div>
 
-                {/* Complaint Letter Accordion */}
+                {/* Complaint Letter */}
                 {issue.complaintLetter && (
                     <button
                         onClick={() => setShowComplaint(!showComplaint)}
-                        className="w-full bg-card border border-border rounded-2xl overflow-hidden text-left"
+                        className="w-full bg-card rounded-[20px] overflow-hidden text-left shadow-soft"
                     >
-                        <div className="flex items-center justify-between px-4 py-3">
+                        <div className="flex items-center justify-between px-5 py-4">
                             <div className="flex items-center gap-2">
-                                <FileText size={16} className="text-warning" />
-                                <span className="text-sm font-semibold text-text">Complaint Letter</span>
+                                <FileText size={15} className="text-warning" strokeWidth={1.5} />
+                                <span className="text-sm font-medium text-text">Complaint Letter</span>
                             </div>
                             <ChevronDown
                                 size={16}
-                                className={`text-muted transition-transform ${showComplaint ? "rotate-180" : ""}`}
+                                className={`text-muted transition-transform duration-300 ${showComplaint ? "rotate-180" : ""}`}
+                                strokeWidth={1.5}
                             />
                         </div>
                         {showComplaint && (
-                            <div className="px-4 pb-4 text-xs text-muted whitespace-pre-line leading-relaxed border-t border-border pt-3">
+                            <div className="px-5 pb-5 text-xs text-muted whitespace-pre-line leading-relaxed border-t border-border/50 pt-4">
                                 {issue.complaintLetter}
                             </div>
                         )}
                     </button>
                 )}
 
-                {/* Action Buttons */}
+                {/* Actions */}
                 <div className="flex gap-3">
                     <button
                         onClick={() => toggleUpvote(issue.id, userId, issue.upvotedBy || [])}
-                        className={`flex-1 flex items-center justify-center gap-2 py-3 rounded-2xl font-bold text-sm transition-all ${hasUpvoted
-                            ? "bg-primary text-white"
-                            : "bg-card border border-border text-text hover:border-primary/40"
-                            }`}
+                        className={`flex-1 flex items-center justify-center gap-2 py-3.5 rounded-2xl font-semibold text-sm transition-all ${
+                            hasUpvoted
+                                ? "gradient-primary text-white shadow-glow-primary"
+                                : "bg-card text-text shadow-soft hover:bg-surface"
+                        }`}
                     >
-                        <ChevronUp size={18} />
+                        <ChevronUp size={18} strokeWidth={hasUpvoted ? 2.5 : 1.5} />
                         {hasUpvoted ? "Upvoted" : "Upvote"} · {issue.upvotes || 0}
                     </button>
                     <button
                         onClick={handleShare}
-                        className="flex items-center justify-center gap-2 px-5 py-3 bg-card border border-border rounded-2xl text-text font-bold text-sm hover:border-accent/40 transition-all"
+                        className="flex items-center justify-center gap-2 px-5 py-3.5 bg-card rounded-2xl text-text font-semibold text-sm shadow-soft hover:bg-surface transition-all"
                     >
-                        <Share2 size={16} className="text-accent" />
+                        <Share2 size={15} className="text-accent" strokeWidth={1.5} />
                         Share
                     </button>
                 </div>
 
-                {/* Report as Duplicate */}
-                <button className="w-full flex items-center justify-center gap-2 py-2 text-xs text-muted hover:text-text transition-colors">
-                    <Flag size={12} />
+                {/* Flag */}
+                <button className="w-full flex items-center justify-center gap-2 py-2 text-xs text-muted/50 hover:text-muted transition-colors">
+                    <Flag size={12} strokeWidth={1.5} />
                     Report as duplicate
                 </button>
             </div>

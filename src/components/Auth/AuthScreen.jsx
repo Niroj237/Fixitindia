@@ -1,51 +1,55 @@
-// Auth Screen — Google Sign-In via Firebase Auth
+// Auth Screen — premium Google Sign-In
 import React from "react";
-import { Flame, LogIn } from "lucide-react";
+import { MapPin } from "lucide-react";
 
 export default function AuthScreen({ onSignIn, loading }) {
     return (
-        <div className="fixed inset-0 bg-bg z-40 flex flex-col items-center justify-center px-6">
-            {/* Animated Logo */}
-            <div className="mb-10 animate-fade-up">
-                <div className="w-24 h-24 bg-primary/15 rounded-3xl flex items-center justify-center mb-6 mx-auto animate-pulse-glow">
-                    <Flame size={52} className="text-primary" strokeWidth={1.5} />
+        <div className="fixed inset-0 bg-bg z-40 flex flex-col items-center justify-center px-8">
+            {/* Logo + Title */}
+            <div className="mb-12 animate-fade-up">
+                <div className="w-20 h-20 rounded-3xl bg-primary/10 flex items-center justify-center mb-8 mx-auto shadow-glow-primary">
+                    <MapPin size={40} className="text-primary" strokeWidth={1.5} />
                 </div>
-                <h1 className="text-5xl font-heading text-primary tracking-widest text-center">
-                    FIXIT INDIA
+                <h1 className="text-4xl font-bold font-heading text-text text-center tracking-tight">
+                    FixIt India
                 </h1>
-                <p className="text-muted text-center mt-2 text-sm">
-                    Report. Tag. Fix. — Gurugram's Civic Voice
+                <p className="text-muted text-center mt-3 text-sm leading-relaxed max-w-xs mx-auto">
+                    Report civic issues. Hold authorities accountable.<br />
+                    Built for Gurugram.
                 </p>
             </div>
 
             {/* SDG Tags */}
-            <div className="flex flex-wrap justify-center gap-2 mb-10 animate-fade-up" style={{ animationDelay: '0.2s' }}>
+            <div
+                className="flex flex-wrap justify-center gap-2 mb-12 animate-fade-up"
+                style={{ animationDelay: "0.15s" }}
+            >
                 {[
-                    { num: 3, label: "Health", color: "bg-[#4C9F38]" },
-                    { num: 9, label: "Infrastructure", color: "bg-[#FD6925]" },
-                    { num: 11, label: "Cities", color: "bg-[#FD9D24]" },
-                    { num: 16, label: "Justice", color: "bg-[#00689D]" },
+                    { num: 3, label: "Health" },
+                    { num: 9, label: "Infrastructure" },
+                    { num: 11, label: "Cities" },
+                    { num: 16, label: "Justice" },
                 ].map((sdg) => (
                     <span
                         key={sdg.num}
-                        className={`${sdg.color} text-white text-xs font-bold px-3 py-1 rounded-full`}
+                        className="text-[11px] font-medium px-3 py-1 rounded-full bg-subtle/50 text-muted border border-border"
                     >
-                        SDG {sdg.num}
+                        SDG {sdg.num} · {sdg.label}
                     </span>
                 ))}
             </div>
 
-            {/* Google Sign-In Button */}
+            {/* Google Sign-In */}
             <button
                 onClick={onSignIn}
                 disabled={loading}
-                className="w-full max-w-sm py-4 bg-white text-gray-800 font-bold text-base rounded-2xl flex items-center justify-center gap-3 hover:bg-gray-50 transition-all active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed shadow-lg animate-fade-up"
-                style={{ animationDelay: '0.4s' }}
+                className="w-full max-w-sm py-4 bg-text text-bg font-semibold text-base rounded-2xl flex items-center justify-center gap-3 hover:bg-text/90 transition-all active:scale-[0.97] disabled:opacity-50 disabled:cursor-not-allowed shadow-soft animate-fade-up"
+                style={{ animationDelay: "0.3s" }}
             >
                 {loading ? (
-                    <div className="w-5 h-5 border-2 border-gray-300 border-t-primary rounded-full animate-spin-slow" />
+                    <div className="w-5 h-5 border-2 border-bg/30 border-t-bg rounded-full animate-spin-slow" />
                 ) : (
-                    <svg width="20" height="20" viewBox="0 0 24 24">
+                    <svg width="18" height="18" viewBox="0 0 24 24">
                         <path
                             d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1z"
                             fill="#4285F4"
@@ -64,18 +68,16 @@ export default function AuthScreen({ onSignIn, loading }) {
                         />
                     </svg>
                 )}
-                {loading ? "Signing in..." : "Sign in with Google"}
+                {loading ? "Signing in..." : "Continue with Google"}
             </button>
 
             {/* Footer */}
-            <div className="mt-8 text-center animate-fade-up" style={{ animationDelay: '0.6s' }}>
-                <p className="text-muted text-xs">
-                    Aligned with UN Sustainable Development Goals
-                </p>
-                <p className="text-border text-xs mt-1">
-                    Built for Gurugram, Haryana 🇮🇳
-                </p>
-            </div>
+            <p
+                className="mt-10 text-muted/50 text-xs text-center animate-fade-up"
+                style={{ animationDelay: "0.5s" }}
+            >
+                Aligned with UN Sustainable Development Goals
+            </p>
         </div>
     );
 }

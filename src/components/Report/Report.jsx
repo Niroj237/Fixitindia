@@ -1,12 +1,8 @@
-// Report Screen — 4-step wizard: Capture → AI Analysis → Confirm → Success
+// Report Screen — Step 1: full screen camera with bottom category pills
+// Step 2: AI loading, Step 3: result drawer, Step 4: confetti success
 import React, { useState, useRef } from "react";
 import { useNavigate } from "react-router-dom";
-import {
-    Camera,
-    Upload,
-    ArrowLeft,
-    Image,
-} from "lucide-react";
+import { Camera, Image, ArrowLeft, X } from "lucide-react";
 import AIAnalysis from "./AIAnalysis";
 import ConfirmDetails from "./ConfirmDetails";
 import SuccessScreen from "./SuccessScreen";
@@ -30,7 +26,7 @@ export default function Report({ user }) {
     const fileInputRef = useRef(null);
     const { location, sector, setSectorManually } = useGeoLocation();
 
-    const [step, setStep] = useState(1); // 1=capture, 2=analyzing, 3=confirm, 4=success
+    const [step, setStep] = useState(1);
     const [photo, setPhoto] = useState(null);
     const [photoFile, setPhotoFile] = useState(null);
     const [aiResult, setAiResult] = useState(null);
@@ -47,13 +43,12 @@ export default function Report({ user }) {
         setPhoto(base64);
         setStep(2);
 
-        // Start AI analysis
         const result = await analyzeImage(base64);
         setAiResult(result);
         setStep(3);
     };
 
-    // Handle category quick-select
+    // Quick category
     const handleQuickCategory = (category) => {
         setAiResult({
             category: category.label,
@@ -67,13 +62,12 @@ export default function Report({ user }) {
         setStep(3);
     };
 
-    // Submit report to Firestore
+    // Submit
     const handleSubmit = async (details) => {
         if (!user) return;
         setSubmitting(true);
 
         try {
-            // Create issue document
             const issueData = {
                 type: details.category,
                 emoji: aiResult?.emoji || "📋",
@@ -122,20 +116,15 @@ export default function Report({ user }) {
 
             const docRef = await addDoc(collection(db, "issues"), issueData);
 
-            // Upload photo if exists
             if (photoFile) {
                 const photoURL = await uploadIssuePhoto(photoFile, docRef.id);
                 await updateDoc(doc(db, "issues", docRef.id), { photoURL });
             }
 
-            // Increment user's reportsCount
             const userRef = doc(db, "users", user.uid);
             await updateDoc(userRef, {
                 reportsCount: increment(1),
             });
-
-            // Check if user should be verified (5+ reports)
-            // This will be handled by the profile component
 
             setAuthorityBody(details.authority.body);
             setStep(4);
@@ -152,110 +141,256 @@ export default function Report({ user }) {
     }
 
     return (
-        <div className="h-full overflow-y-auto pb-24">
+        <div style={{
+            height: "100%",
+            background: "#07080F",
+            display: "flex",
+            flexDirection: "column",
+            overflow: "hidden",
+        }}>
             {/* Header */}
-            <div className="sticky top-0 z-30 bg-bg/95 backdrop-blur-xl border-b border-border px-4 py-3 flex items-center gap-3">
+            <div className="glass-strong" style={{
+                display: "flex",
+                alignItems: "center",
+                padding: "14px 16px",
+                gap: 12,
+                zIndex: 20,
+            }}>
                 <button
                     onClick={() => (step > 1 ? setStep(step - 1) : navigate(-1))}
-                    className="text-muted hover:text-text transition-colors"
+                    style={{
+                        width: 38,
+                        height: 38,
+                        borderRadius: 12,
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        color: "#8A8FA0",
+                    }}
                 >
-                    <ArrowLeft size={22} />
+                    {step === 1 ? (
+                        <X size={22} strokeWidth={1.5} />
+                    ) : (
+                        <ArrowLeft size={22} strokeWidth={1.5} />
+                    )}
                 </button>
-                <h1 className="text-xl font-heading text-primary tracking-widest">
-                    {step === 1
-                        ? "REPORT ISSUE"
-                        : step === 2
-                            ? "AI ANALYZING"
-                            : "CONFIRM DETAILS"
-                    }
+
+                <h1 style={{
+                    fontFamily: "'Bebas Neue', sans-serif",
+                    fontSize: 20,
+                    letterSpacing: "0.06em",
+                    color: "#EEF0F8",
+                    flex: 1,
+                }}>
+                    {step === 1 ? "REPORT ISSUE" : step === 2 ? "AI ANALYZING" : "CONFIRM DETAILS"}
                 </h1>
-                <div className="ml-auto flex gap-1">
+
+                {/* Step dots */}
+                <div style={{ display: "flex", gap: 6 }}>
                     {[1, 2, 3].map((s) => (
                         <div
                             key={s}
-                            className={`w-8 h-1 rounded-full transition-all ${s <= step ? "bg-primary" : "bg-border"
-                                }`}
+                            style={{
+                                width: s <= step ? 20 : 8,
+                                height: 8,
+                                borderRadius: 4,
+                                background: s <= step
+                                    ? "linear-gradient(135deg, #FF4500, #FF8C00)"
+                                    : "rgba(42,46,61,0.8)",
+                                transition: "all 0.4s ease",
+                            }}
                         />
                     ))}
                 </div>
             </div>
 
-            <div className="px-4 py-6">
-                {step === 1 && (
-                    <div className="animate-fade-up">
-                        {/* Camera Upload */}
-                        <div
-                            onClick={() => fileInputRef.current?.click()}
-                            className="w-full aspect-video bg-card border-2 border-dashed border-border rounded-2xl flex flex-col items-center justify-center gap-4 cursor-pointer hover:border-primary/40 transition-all mb-6"
-                        >
-                            <div className="w-20 h-20 bg-primary/15 rounded-3xl flex items-center justify-center">
-                                <Camera size={40} className="text-primary" />
+            {/* Content */}
+            <div style={{ flex: 1, overflowY: "auto", paddingBottom: 90 }} className="no-scrollbar">
+                <div style={{ padding: "20px 20px" }}>
+                    {step === 1 && (
+                        <div className="animate-fade-up">
+                            {/* Full screen camera area */}
+                            <div
+                                onClick={() => fileInputRef.current?.click()}
+                                style={{
+                                    width: "100%",
+                                    aspectRatio: "3/4",
+                                    borderRadius: 24,
+                                    background: "linear-gradient(180deg, #131720 0%, #0E1119 100%)",
+                                    display: "flex",
+                                    flexDirection: "column",
+                                    alignItems: "center",
+                                    justifyContent: "center",
+                                    gap: 20,
+                                    cursor: "pointer",
+                                    position: "relative",
+                                    overflow: "hidden",
+                                    marginBottom: 24,
+                                }}
+                            >
+                                {/* Camera viewfinder corners */}
+                                <div style={{
+                                    position: "absolute",
+                                    top: 20, left: 20,
+                                    width: 32, height: 32,
+                                    borderTop: "3px solid rgba(255,69,0,0.5)",
+                                    borderLeft: "3px solid rgba(255,69,0,0.5)",
+                                    borderRadius: "4px 0 0 0",
+                                }} />
+                                <div style={{
+                                    position: "absolute",
+                                    top: 20, right: 20,
+                                    width: 32, height: 32,
+                                    borderTop: "3px solid rgba(255,69,0,0.5)",
+                                    borderRight: "3px solid rgba(255,69,0,0.5)",
+                                    borderRadius: "0 4px 0 0",
+                                }} />
+                                <div style={{
+                                    position: "absolute",
+                                    bottom: 20, left: 20,
+                                    width: 32, height: 32,
+                                    borderBottom: "3px solid rgba(255,69,0,0.5)",
+                                    borderLeft: "3px solid rgba(255,69,0,0.5)",
+                                    borderRadius: "0 0 0 4px",
+                                }} />
+                                <div style={{
+                                    position: "absolute",
+                                    bottom: 20, right: 20,
+                                    width: 32, height: 32,
+                                    borderBottom: "3px solid rgba(255,69,0,0.5)",
+                                    borderRight: "3px solid rgba(255,69,0,0.5)",
+                                    borderRadius: "0 0 4px 0",
+                                }} />
+
+                                <div style={{
+                                    width: 72,
+                                    height: 72,
+                                    borderRadius: "50%",
+                                    background: "linear-gradient(135deg, #FF4500, #FF8C00)",
+                                    display: "flex",
+                                    alignItems: "center",
+                                    justifyContent: "center",
+                                    boxShadow: "0 0 40px rgba(255,69,0,0.3)",
+                                }}>
+                                    <Camera size={32} color="white" strokeWidth={2} />
+                                </div>
+
+                                <div style={{ textAlign: "center" }}>
+                                    <p style={{
+                                        fontFamily: "'Bebas Neue', sans-serif",
+                                        fontSize: 20,
+                                        letterSpacing: "0.06em",
+                                        color: "#EEF0F8",
+                                        marginBottom: 4,
+                                    }}>
+                                        CAPTURE THE ISSUE
+                                    </p>
+                                    <p style={{ fontSize: 13, color: "#5A6178" }}>
+                                        Take a photo or upload from gallery
+                                    </p>
+                                </div>
+
+                                <div style={{ display: "flex", gap: 12 }}>
+                                    <span className="gradient-primary" style={{
+                                        padding: "10px 20px",
+                                        borderRadius: 14,
+                                        fontSize: 13,
+                                        fontWeight: 800,
+                                        color: "white",
+                                        display: "flex",
+                                        alignItems: "center",
+                                        gap: 6,
+                                    }}>
+                                        <Camera size={14} />
+                                        Camera
+                                    </span>
+                                    <span style={{
+                                        padding: "10px 20px",
+                                        borderRadius: 14,
+                                        fontSize: 13,
+                                        fontWeight: 800,
+                                        color: "#8A8FA0",
+                                        background: "rgba(19,23,32,0.8)",
+                                        border: "1px solid rgba(28,32,48,0.6)",
+                                        display: "flex",
+                                        alignItems: "center",
+                                        gap: 6,
+                                    }}>
+                                        <Image size={14} />
+                                        Gallery
+                                    </span>
+                                </div>
                             </div>
-                            <div className="text-center">
-                                <p className="text-text font-semibold">
-                                    Take Photo or Upload
+
+                            <input
+                                ref={fileInputRef}
+                                type="file"
+                                accept="image/*"
+                                capture="environment"
+                                onChange={handleFileSelect}
+                                style={{ display: "none" }}
+                            />
+
+                            {/* Bottom category pills */}
+                            <div style={{ marginBottom: 8 }}>
+                                <p style={{
+                                    fontSize: 13,
+                                    fontWeight: 700,
+                                    color: "#5A6178",
+                                    marginBottom: 12,
+                                    letterSpacing: "0.02em",
+                                }}>
+                                    Or select a category:
                                 </p>
-                                <p className="text-muted text-xs mt-1">
-                                    Capture the civic issue clearly
-                                </p>
-                            </div>
-                            <div className="flex gap-3">
-                                <span className="px-4 py-2 bg-primary text-white text-sm font-bold rounded-xl flex items-center gap-1.5">
-                                    <Camera size={14} />
-                                    Camera
-                                </span>
-                                <span className="px-4 py-2 bg-card border border-border text-text text-sm font-bold rounded-xl flex items-center gap-1.5">
-                                    <Image size={14} />
-                                    Gallery
-                                </span>
+                                <div style={{
+                                    display: "grid",
+                                    gridTemplateColumns: "repeat(3, 1fr)",
+                                    gap: 10,
+                                }}>
+                                    {ISSUE_CATEGORIES.filter((c) => c.id !== "other").map((cat) => (
+                                        <button
+                                            key={cat.id}
+                                            onClick={() => handleQuickCategory(cat)}
+                                            style={{
+                                                background: "#131720",
+                                                borderRadius: 16,
+                                                padding: "16px 8px",
+                                                display: "flex",
+                                                flexDirection: "column",
+                                                alignItems: "center",
+                                                gap: 8,
+                                                transition: "all 0.2s ease",
+                                            }}
+                                        >
+                                            <span style={{ fontSize: 28 }}>{cat.emoji}</span>
+                                            <span style={{
+                                                fontSize: 11,
+                                                fontWeight: 700,
+                                                color: "#EEF0F8",
+                                            }}>
+                                                {cat.label}
+                                            </span>
+                                        </button>
+                                    ))}
+                                </div>
                             </div>
                         </div>
+                    )}
 
-                        <input
-                            ref={fileInputRef}
-                            type="file"
-                            accept="image/*"
-                            capture="environment"
-                            onChange={handleFileSelect}
-                            className="hidden"
+                    {step === 2 && <AIAnalysis photo={photo} analyzing={true} />}
+
+                    {step === 3 && (
+                        <ConfirmDetails
+                            aiResult={aiResult}
+                            photo={photo}
+                            location={location}
+                            sector={sector}
+                            onSectorChange={setSectorManually}
+                            onSubmit={handleSubmit}
+                            submitting={submitting}
                         />
-
-                        {/* Quick Category Grid */}
-                        <div className="mb-3">
-                            <p className="text-sm font-semibold text-muted mb-3">
-                                Or select a category manually:
-                            </p>
-                            <div className="grid grid-cols-3 gap-3">
-                                {ISSUE_CATEGORIES.filter((c) => c.id !== "other").map((cat) => (
-                                    <button
-                                        key={cat.id}
-                                        onClick={() => handleQuickCategory(cat)}
-                                        className="bg-card border border-border rounded-2xl p-4 flex flex-col items-center gap-2 hover:border-primary/30 transition-all active:scale-95"
-                                    >
-                                        <span className="text-2xl">{cat.emoji}</span>
-                                        <span className="text-xs font-semibold text-text">
-                                            {cat.label}
-                                        </span>
-                                    </button>
-                                ))}
-                            </div>
-                        </div>
-                    </div>
-                )}
-
-                {step === 2 && <AIAnalysis photo={photo} analyzing={true} />}
-
-                {step === 3 && (
-                    <ConfirmDetails
-                        aiResult={aiResult}
-                        photo={photo}
-                        location={location}
-                        sector={sector}
-                        onSectorChange={setSectorManually}
-                        onSubmit={handleSubmit}
-                        submitting={submitting}
-                    />
-                )}
+                    )}
+                </div>
             </div>
         </div>
     );

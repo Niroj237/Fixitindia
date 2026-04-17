@@ -1,13 +1,14 @@
-// Bottom Navigation — sticky 4-tab nav with active indicator
+// BottomNav — 5 tabs, icons only, raised orange camera center button
 import React from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import { Home, Map, BarChart3, User } from "lucide-react";
+import { Home, Map, BarChart3, User, Camera } from "lucide-react";
 
 const tabs = [
-    { path: "/feed", icon: Home, label: "Feed" },
-    { path: "/map", icon: Map, label: "Map" },
-    { path: "/stats", icon: BarChart3, label: "Stats" },
-    { path: "/profile", icon: User, label: "Profile" },
+    { path: "/feed", icon: Home },
+    { path: "/map", icon: Map },
+    { path: "/report", icon: Camera, isCenter: true },
+    { path: "/stats", icon: BarChart3 },
+    { path: "/profile", icon: User },
 ];
 
 export default function BottomNav() {
@@ -15,26 +16,36 @@ export default function BottomNav() {
     const navigate = useNavigate();
 
     return (
-        <nav className="fixed bottom-0 left-0 right-0 z-50 bg-surface/95 backdrop-blur-xl border-t border-border">
-            <div className="flex items-center justify-around h-16 max-w-lg mx-auto">
-                {tabs.map(({ path, icon: Icon, label }) => {
+        <nav className="bottom-nav">
+            <div className="bottom-nav-inner">
+                {tabs.map(({ path, icon: Icon, isCenter }) => {
                     const isActive = location.pathname === path;
+
+                    if (isCenter) {
+                        return (
+                            <button
+                                key={path}
+                                onClick={() => navigate(path)}
+                                className="camera-tab animate-camera-glow"
+                                aria-label="Report an issue"
+                            >
+                                <Camera size={24} color="white" strokeWidth={2.5} />
+                            </button>
+                        );
+                    }
+
                     return (
                         <button
                             key={path}
                             onClick={() => navigate(path)}
-                            className={`flex flex-col items-center gap-0.5 px-4 py-2 rounded-xl transition-all duration-300 ${isActive
-                                    ? "text-primary scale-105"
-                                    : "text-muted hover:text-text"
-                                }`}
+                            className={`nav-tab ${isActive ? "active" : ""}`}
                         >
-                            <Icon size={22} strokeWidth={isActive ? 2.5 : 1.5} />
-                            <span className="text-[10px] font-semibold tracking-wide">
-                                {label}
-                            </span>
-                            {isActive && (
-                                <span className="absolute -bottom-0 w-8 h-0.5 bg-primary rounded-full" />
-                            )}
+                            <Icon
+                                size={22}
+                                strokeWidth={isActive ? 2.2 : 1.5}
+                                fill={isActive ? "currentColor" : "none"}
+                            />
+                            {isActive && <span className="active-dot" />}
                         </button>
                     );
                 })}

@@ -1,7 +1,7 @@
-// Floating Action Button — camera icon with glow animation
+// Floating Action Button — gradient with soft shadow
 import React from "react";
 import { useNavigate } from "react-router-dom";
-import { Camera } from "lucide-react";
+import { Plus } from "lucide-react";
 
 export default function FAB() {
     const navigate = useNavigate();
@@ -9,10 +9,10 @@ export default function FAB() {
     return (
         <button
             onClick={() => navigate("/report")}
-            className="fixed bottom-20 right-5 z-50 w-14 h-14 bg-primary rounded-full flex items-center justify-center shadow-lg animate-pulse-glow transition-transform duration-200 active:scale-90 hover:scale-110"
+            className="fixed bottom-[84px] right-5 z-50 w-14 h-14 gradient-primary rounded-2xl flex items-center justify-center shadow-glow-primary transition-all duration-300 hover:scale-105 active:scale-95"
             aria-label="Report an issue"
         >
-            <Camera size={24} className="text-white" strokeWidth={2.5} />
+            <Plus size={26} className="text-white" strokeWidth={2.5} />
         </button>
     );
 }

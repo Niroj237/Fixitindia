@@ -1,60 +1,141 @@
-// Badge component — severity, status, SDG, trending, verified badges
+// Badge — severity, status, sector, trending, verified badges
 import React from "react";
 
-const SEVERITY_STYLES = {
-    Critical: "bg-critical/20 text-critical border-critical/30",
-    High: "bg-high/20 text-high border-high/30",
-    Medium: "bg-medium/20 text-medium border-medium/30",
-    Low: "bg-low/20 text-low border-low/30",
+const SEVERITY_MAP = {
+    Critical: "severity-critical",
+    High: "severity-high",
+    Medium: "severity-medium",
+    Low: "severity-low",
 };
 
-const STATUS_STYLES = {
-    Reported: "bg-reported/20 text-reported border-reported/30",
-    Acknowledged: "bg-acknowledged/20 text-acknowledged border-acknowledged/30",
-    "In Progress": "bg-inprogress/20 text-inprogress border-inprogress/30",
-    Fixed: "bg-fixed/20 text-fixed border-fixed/30",
+const STATUS_MAP = {
+    Reported: "status-reported",
+    Acknowledged: "status-acknowledged",
+    "In Progress": "status-inprogress",
+    Fixed: "status-fixed",
 };
 
 export default function Badge({ type = "severity", value, pulse = false, className = "" }) {
-    let styles = "";
-    let label = value;
-
     switch (type) {
         case "severity":
-            styles = SEVERITY_STYLES[value] || SEVERITY_STYLES.Medium;
-            break;
-        case "status":
-            styles = STATUS_STYLES[value] || STATUS_STYLES.Reported;
-            break;
-        case "trending":
-            styles = "bg-primary/20 text-primary border-primary/30";
-            label = "🔥 Trending";
-            break;
-        case "verified":
-            styles = "bg-success/20 text-success border-success/30";
-            label = "✓ Verified";
-            break;
-        case "sdg":
-            styles = "bg-accent/15 text-accent border-accent/30";
-            label = `SDG ${value}`;
-            break;
-        case "ai":
-            styles = "bg-success/15 text-success border-success/30";
-            label = "✨ AI Detected";
-            break;
-        default:
-            styles = "bg-border text-muted border-border";
-    }
+            return (
+                <span className={`severity-badge ${SEVERITY_MAP[value] || "severity-medium"} ${className}`}>
+                    {pulse && value === "Critical" && (
+                        <span
+                            style={{
+                                width: 6,
+                                height: 6,
+                                borderRadius: "50%",
+                                background: "#FF5F5F",
+                                display: "inline-block",
+                                animation: "pulseDot 1.4s ease-in-out infinite",
+                            }}
+                        />
+                    )}
+                    {value}
+                </span>
+            );
 
-    return (
-        <span
-            className={`inline-flex items-center gap-1 px-2.5 py-0.5 text-xs font-semibold rounded-full border ${styles} ${pulse ? "animate-pulse-dot" : ""
-                } ${className}`}
-        >
-            {pulse && type === "severity" && value === "Critical" && (
-                <span className="w-2 h-2 bg-critical rounded-full animate-pulse-dot" />
-            )}
-            {label}
-        </span>
-    );
+        case "status":
+            return (
+                <span className={`status-pill ${STATUS_MAP[value] || "status-reported"} ${className}`}>
+                    {value}
+                </span>
+            );
+
+        case "sector":
+            return (
+                <span
+                    className={className}
+                    style={{
+                        padding: "4px 10px",
+                        borderRadius: 8,
+                        fontSize: 11,
+                        fontWeight: 700,
+                        letterSpacing: "0.06em",
+                        background: "rgba(255,255,255,0.06)",
+                        color: "rgba(238,240,248,0.7)",
+                        textTransform: "uppercase",
+                    }}
+                >
+                    {value}
+                </span>
+            );
+
+        case "trending":
+            return (
+                <span
+                    className={className}
+                    style={{
+                        padding: "4px 10px",
+                        borderRadius: 8,
+                        fontSize: 11,
+                        fontWeight: 800,
+                        letterSpacing: "0.06em",
+                        background: "rgba(255,69,0,0.15)",
+                        color: "#FF8C00",
+                        display: "inline-flex",
+                        alignItems: "center",
+                        gap: 4,
+                    }}
+                >
+                    🔥 TRENDING
+                </span>
+            );
+
+        case "verified":
+            return (
+                <span
+                    className={className}
+                    style={{
+                        display: "inline-flex",
+                        alignItems: "center",
+                        gap: 3,
+                        fontSize: 11,
+                        fontWeight: 700,
+                        color: "#00D4FF",
+                    }}
+                >
+                    ✓ Verified Reporter
+                </span>
+            );
+
+        case "achievement":
+            return (
+                <span
+                    className={className}
+                    style={{
+                        display: "inline-flex",
+                        alignItems: "center",
+                        gap: 6,
+                        padding: "6px 12px",
+                        borderRadius: 12,
+                        fontSize: 12,
+                        fontWeight: 700,
+                        background: value?.color || "rgba(255,255,255,0.05)",
+                        color: value?.textColor || "#9E9EA8",
+                    }}
+                >
+                    {value?.icon && <value.icon size={14} strokeWidth={2} />}
+                    {value?.label}
+                </span>
+            );
+
+        default:
+            return (
+                <span
+                    className={className}
+                    style={{
+                        padding: "3px 8px",
+                        borderRadius: 6,
+                        fontSize: 11,
+                        fontWeight: 600,
+                        background: "rgba(255,255,255,0.05)",
+                        color: "#5A6178",
+                    }}
+                >
+                    {value}
+                </span>
+            );
+    }
 }
